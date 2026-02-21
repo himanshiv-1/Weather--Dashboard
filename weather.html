@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Smart Weather Dashboard</title>
+    <meta name="description"
+        content="Real-time weather dashboard with 5-day forecast, temperature trends, location detection, and search history." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="css/styles.css" />
+</head>
+
+<body>
+    <div class="bg-layer" id="bgLayer"></div>
+    <div class="bg-particles" id="bgParticles"></div>
+    <header class="header" id="header">
+        <div class="header-inner">
+            <div class="logo">
+                <span class="logo-icon">⛅</span>
+                <span class="logo-text">WeatherNow</span>
+            </div>
+            <div class="search-wrapper" id="searchWrapper">
+                <div class="search-bar">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" id="cityInput" class="search-input" placeholder="Search city…" autocomplete="off"
+                        aria-label="Search for a city" />
+                    <button class="btn-search" id="btnSearch">Search</button>
+                    <button class="btn-locate" id="btnLocate" title="Use my location">📍</button>
+                </div>
+                <ul class="suggestions-list" id="suggestionsList"></ul>
+            </div>
+            <button class="theme-toggle" id="themeToggle"><span id="themeIcon">🌙</span></button>
+        </div>
+    </header>
+    <main class="main-content">
+        <div class="loading-overlay" id="loadingOverlay">
+            <div class="loader-ring"></div>
+        </div>
+        <div class="error-banner" id="errorBanner"><span id="errorMsg"></span><button id="errorClose">✕</button></div>
+        <div class="empty-state" id="emptyState">
+            <div class="empty-illustration">🌤️</div>
+            <h1 class="empty-title">Smart Weather Dashboard</h1>
+            <button class="btn-primary" id="btnGetStarted">📍 Use My Location</button>
+        </div>
+        <div class="weather-content hidden" id="weatherContent">
+            <section class="current-weather card">
+                <div class="current-left">
+                    <div class="city-name" id="cityName">—</div>
+                    <div class="country-date"><span id="countryName">—</span> • <span id="currentDate">—</span></div>
+                    <div class="weather-description" id="weatherDesc">—</div>
+                    <div class="temp-main">
+                        <span class="temp-value" id="tempValue">—</span>
+                        <div class="temp-unit-toggle">
+                            <button class="unit-btn active" id="btnCelsius">°C</button>/<button class="unit-btn"
+                                id="btnFahrenheit">°F</button>
+                        </div>
+                    </div>
+                    <div class="feels-like" id="feelsLike"></div>
+                </div>
+                <div class="current-right">
+                    <img class="weather-icon-img" id="weatherIconImg" src="" />
+                    <div class="stats-grid">
+                        <div class="stat-item"><span>💧</span><label>Humidity</label><span id="humidity">—</span></div>
+                        <div class="stat-item"><span>💨</span><label>Wind</label><span id="windSpeed">—</span></div>
+                        <div class="stat-item"><span>🌡️</span><label>Pressure</label><span id="pressure">—</span></div>
+                    </div>
+                </div>
+            </section>
+            <div class="info-row">
+                <div class="info-card card">
+                    <label>UV Index</label>
+                    <div id="uvIndex">—</div>
+                    <div class="uv-bar-wrap">
+                        <div class="uv-bar" id="uvBar"></div>
+                    </div>
+                </div>
+                <div class="info-card card"><label>Cloud Cover</label>
+                    <div id="cloudCover">—</div>
+                </div>
+                <div class="info-card card"><label>Dew Point</label>
+                    <div id="dewPoint">—</div>
+                </div>
+            </div>
+            <section class="card chart-card">
+                <h2>🌡️ Trend</h2>
+                <div class="chart-wrap"><canvas id="tempChart"></canvas></div>
+            </section>
+            <section class="card forecast-card">
+                <h2>📅 5-Day Forecast</h2>
+                <div class="forecast-grid" id="forecastGrid"></div>
+            </section>
+            <section class="card hourly-card">
+                <h2>⏱️ Hourly</h2>
+                <div class="hourly-strip" id="hourlyStrip"></div>
+            </section>
+        </div>
+        <aside class="history-panel card">
+            <h3>History</h3><button id="btnClearHistory">Clear</button>
+            <ul class="history-list" id="historyList"></ul>
+        </aside>
+    </main>
+    <script src="js/app.js"></script>
+</body>
+
+</html>

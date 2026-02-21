@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Smart Weather Dashboard</title>
+    <meta name="description"
+        content="Real-time weather dashboard with 5-day forecast, temperature trends, location detection, and search history." />
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet" />
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+    <!-- App Styles -->
+    <link rel="stylesheet" href="css/styles.css" />
+</head>
+
+<body>
+    <!-- Animated Background Layers -->
+    <div class="bg-layer" id="bgLayer"></div>
+    <div class="bg-particles" id="bgParticles"></div>
+
+    <!-- ===== HEADER ===== -->
+    <header class="header" id="header">
+        <div class="header-inner">
+            <div class="logo">
+                <span class="logo-icon">⛅</span>
+                <span class="logo-text">WeatherNow</span>
+            </div>
+
+            <div class="search-wrapper" id="searchWrapper">
+                <div class="search-bar">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" id="cityInput" class="search-input" placeholder="Search city…" autocomplete="off"
+                        aria-label="Search for a city" />
+                    <button class="btn-search" id="btnSearch" title="Search">Search</button>
+                    <button class="btn-locate" id="btnLocate" title="Use my location">
+                        <span>📍</span>
+                    </button>
+                </div>
+                <!-- Suggestions dropdown -->
+                <ul class="suggestions-list" id="suggestionsList" role="listbox" aria-label="Search suggestions"></ul>
+            </div>
+
+            <!-- Theme Toggle -->
+            <button class="theme-toggle" id="themeToggle" title="Toggle dark/light mode" aria-label="Toggle theme">
+                <span class="theme-icon" id="themeIcon">🌙</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- ===== MAIN ===== -->
+    <main class="main-content" id="mainContent">
+
+        <!-- Loading State -->
+        <div class="loading-overlay" id="loadingOverlay">
+            <div class="loader-ring"></div>
+            <p class="loader-text">Fetching weather data…</p>
+        </div>
+
+        <!-- Error Banner -->
+        <div class="error-banner" id="errorBanner" role="alert">
+            <span class="error-icon">⚠️</span>
+            <span class="error-msg" id="errorMsg">Something went wrong.</span>
+            <button class="error-close" id="errorClose">✕</button>
+        </div>
+
+        <!-- Welcome / Empty State -->
+        <div class="empty-state" id="emptyState">
+            <div class="empty-illustration">🌤️</div>
+            <h1 class="empty-title">Smart Weather Dashboard</h1>
+            <p class="empty-subtitle">Search for any city or use your current location to get started.</p>
+            <div class="empty-actions">
+                <button class="btn-primary" id="btnGetStarted">📍 Use My Location</button>
+            </div>
+        </div>
+
+        <!-- ===== WEATHER CONTENT ===== -->
+        <div class="weather-content hidden" id="weatherContent">
+
+            <!-- Current Weather Card -->
+            <section class="current-weather card" id="currentWeather" aria-label="Current weather">
+                <div class="current-left">
+                    <div class="city-name" id="cityName">—</div>
+                    <div class="country-date">
+                        <span class="country" id="countryName">—</span>
+                        <span class="separator">•</span>
+                        <span class="date" id="currentDate">—</span>
+                    </div>
+                    <div class="weather-description" id="weatherDesc">—</div>
+                    <div class="temp-main">
+                        <span class="temp-value" id="tempValue">—</span>
+                        <div class="temp-unit-toggle">
+                            <button class="unit-btn active" id="btnCelsius">°C</button>
+                            <span>/</span>
+                            <button class="unit-btn" id="btnFahrenheit">°F</button>
+                        </div>
+                    </div>
+                    <div class="feels-like" id="feelsLike">Feels like —</div>
+                </div>
+                <div class="current-right">
+                    <div class="weather-icon-wrap">
+                        <img class="weather-icon-img" id="weatherIconImg" src="" alt="Weather icon" />
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <span class="stat-icon">💧</span>
+                            <span class="stat-label">Humidity</span>
+                            <span class="stat-value" id="humidity">—</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-icon">💨</span>
+                            <span class="stat-label">Wind</span>
+                            <span class="stat-value" id="windSpeed">—</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-icon">🌡️</span>
+                            <span class="stat-label">Pressure</span>
+                            <span class="stat-value" id="pressure">—</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-icon">👁️</span>
+                            <span class="stat-label">Visibility</span>
+                            <span class="stat-value" id="visibility">—</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-icon">🌅</span>
+                            <span class="stat-label">Sunrise</span>
+                            <span class="stat-value" id="sunrise">—</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-icon">🌇</span>
+                            <span class="stat-label">Sunset</span>
+                            <span class="stat-value" id="sunset">—</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- UV + Air Quality Row -->
+            <div class="info-row">
+                <div class="info-card card" id="uvCard">
+                    <div class="info-card-icon">☀️</div>
+                    <div class="info-card-body">
+                        <div class="info-card-label">UV Index</div>
+                        <div class="info-card-value" id="uvIndex">—</div>
+                        <div class="info-card-note" id="uvNote">—</div>
+                    </div>
+                    <div class="uv-bar-wrap">
+                        <div class="uv-bar" id="uvBar"></div>
+                    </div>
+                </div>
+                <div class="info-card card" id="cloudCard">
+                    <div class="info-card-icon">☁️</div>
+                    <div class="info-card-body">
+                        <div class="info-card-label">Cloud Cover</div>
+                        <div class="info-card-value" id="cloudCover">—</div>
+                    </div>
+                </div>
+                <div class="info-card card" id="dewCard">
+                    <div class="info-card-icon">🌫️</div>
+                    <div class="info-card-body">
+                        <div class="info-card-label">Dew Point</div>
+                        <div class="info-card-value" id="dewPoint">—</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Temperature Trend Chart -->
+            <section class="card chart-card" id="chartSection" aria-label="Temperature trend">
+                <div class="card-header">
+                    <h2 class="card-title">🌡️ Temperature Trend (24h)</h2>
+                    <div class="chart-legend">
+                        <span class="legend-dot temp"></span><span>Temp</span>
+                        <span class="legend-dot feels"></span><span>Feels Like</span>
+                    </div>
+                </div>
+                <div class="chart-wrap">
+                    <canvas id="tempChart" aria-label="Temperature trend chart"></canvas>
+                </div>
+            </section>
+
+            <!-- 5-Day Forecast -->
+            <section class="card forecast-card" id="forecastSection" aria-label="5-day forecast">
+                <div class="card-header">
+                    <h2 class="card-title">📅 5-Day Forecast</h2>
+                </div>
+                <div class="forecast-grid" id="forecastGrid"></div>
+            </section>
+
+            <!-- Hourly Forecast Strip -->
+            <section class="card hourly-card" id="hourlySection" aria-label="Hourly forecast">
+                <div class="card-header">
+                    <h2 class="card-title">⏱️ Hourly Forecast</h2>
+                </div>
+                <div class="hourly-strip" id="hourlyStrip"></div>
+            </section>
+
+        </div><!-- /weather-content -->
+
+        <!-- ===== SEARCH HISTORY PANEL ===== -->
+        <aside class="history-panel card" id="historyPanel" aria-label="Search history">
+            <div class="history-header">
+                <h3 class="history-title">🕓 Recent Searches</h3>
+                <button class="btn-clear-history" id="btnClearHistory" title="Clear history">Clear All</button>
+            </div>
+            <ul class="history-list" id="historyList"></ul>
+        </aside>
+
+    </main>
+
+    <!-- ===== FOOTER ===== -->
+    <footer class="footer">
+        <p>Powered by <a href="https://openweathermap.org/" target="_blank" rel="noopener">OpenWeatherMap</a>
+            &nbsp;|&nbsp; Built with ❤️ &amp; Chart.js</p>
+    </footer>
+
+    <!-- App Script -->
+    <script src="js/app.js"></script>
+</body>
+
+</html>
